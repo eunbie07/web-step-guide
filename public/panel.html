@@ -19,51 +19,54 @@
       <form id="muni-choices" hidden>
         <fieldset>
           <legend>How would you like to apply?</legend>
-          <label><input type="radio" name="apply-route" value="online"> Online</label>
-          <label><input type="radio" name="apply-route" value="paper"> By mail or drop-off</label>
+          <label><input type="radio" name="apply-route" value="online"> <span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#monitor"></use></svg><span>Online</span></span></label>
+          <label><input type="radio" name="apply-route" value="paper"> <span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#mail"></use></svg><span>By mail or drop-off</span></span></label>
         </fieldset>
         <fieldset id="muni-card" hidden>
-          <legend>Do you have a registered Senior Clipper card?</legend>
+          <legend><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#credit-card"></use></svg><span>Do you have a registered Senior Clipper card?</span></span></legend>
           <label><input type="radio" name="card-status" value="registered"> Yes</label>
           <label><input type="radio" name="card-status" value="unregistered"> No</label>
           <label><input type="radio" name="card-status" value="unknown" aria-describedby="muni-card-tip"> I’m not sure</label>
         </fieldset>
         <p id="muni-card-tip" role="status" hidden>Clipper automatically registers Senior cards. A regular Clipper card counts as “No,” even if it is registered. If you’re unsure which card you have, you can call Clipper at 877-878-8883.</p>
-        <button id="muni-continue" class="primary" type="submit" disabled>Show my next step</button>
+        <button id="muni-continue" class="primary" type="submit" disabled><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#arrow-right"></use></svg><span>Show my next step</span></span></button>
       </form>
       <details id="muni-question-tools" hidden>
-        <summary>Help me choose</summary>
+        <summary><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#list-checks"></use></svg><span>Help me choose</span></span></summary>
         <form id="muni-question-form" autocomplete="off">
           <label for="muni-question">Describe your situation</label>
           <p id="muni-question-hint">For example, “I only have a regular Clipper card.” Your text stays on this device. Leave out names, addresses, and card numbers.</p>
           <textarea id="muni-question" maxlength="180" rows="3" required spellcheck="false" autocorrect="off" autocapitalize="off" aria-describedby="muni-question-hint"></textarea>
-          <button id="muni-suggest" type="submit">Suggest a choice</button>
+          <button id="muni-suggest" type="submit"><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#message-circle"></use></svg><span>Suggest a choice</span></span></button>
         </form>
         <p id="muni-question-status" role="status" hidden></p>
-        <button id="muni-use-suggestion" type="button" hidden>Use this choice</button>
-        <button id="muni-review-card" type="button" hidden>Review online card choices</button>
+        <button id="muni-manual-choices" type="button" hidden aria-describedby="muni-question-status"><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#list-checks"></use></svg><span>Choose how to apply</span></span></button>
+        <button id="muni-use-suggestion" type="button" hidden><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#check"></use></svg><span>Use this choice</span></span></button>
+        <button id="muni-review-card" type="button" hidden><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#credit-card"></use></svg><span>Review online card choices</span></span></button>
       </details>
       <a2ui-surface id="library-surface" hidden></a2ui-surface>
       <p id="muni-feedback" role="status" hidden></p>
       <div class="guide-actions">
-        <button id="help" class="primary" type="button">Get help</button>
-        <button id="highlight" class="primary" type="button" hidden>Show me where</button>
-        <a id="muni-link" href="https://www.sfmta.com/fares/free-muni-seniors-ages-65" target="_blank" rel="noopener noreferrer">Open Free Muni for Seniors (new tab)</a>
-        <a id="library-link" href="https://sfpl.org/locations" target="_blank" rel="noopener noreferrer">Open the library website (new tab)</a>
+        <button id="help" class="primary" type="button"><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#hand-helping"></use></svg><span>Get help</span></span></button>
+        <button id="highlight" class="primary" type="button" hidden><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#search"></use></svg><span>Show me where</span></span></button>
+        <a id="muni-link" href="https://www.sfmta.com/fares/free-muni-seniors-ages-65" target="_blank" rel="noopener noreferrer"><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#bus-front"></use></svg><span>Open Free Muni for Seniors (new tab)</span></span></a>
+        <a id="library-link" href="https://sfpl.org/locations" target="_blank" rel="noopener noreferrer"><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#library"></use></svg><span>Open the library website (new tab)</span></span></a>
       </div>
       <div class="guide-actions muni-actions">
-        <button id="muni-explain" type="button" hidden>Explain this step</button>
-        <button id="muni-change" type="button" hidden>Change choices</button>
+        <button id="muni-explain" type="button" hidden><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#message-circle"></use></svg><span>Explain this step</span></span></button>
+        <button id="muni-change" type="button" hidden><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#pencil-line"></use></svg><span>Change choices</span></span></button>
       </div>
       <p id="muni-ai-progress" role="status" hidden></p>
+      <button id="muni-return" type="button" hidden><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#undo-2"></use></svg><span>Return to the guide</span></span></button>
+      <button id="muni-setup" type="button" aria-controls="ai-tools" hidden><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#settings"></use></svg><span>AI setup options</span></span></button>
       <p id="explanation" role="status" hidden></p>
     </section>
     <div class="panel-actions">
-      <button id="stop" type="button" disabled hidden>End help</button>
-      <button id="close" type="button">Close panel</button>
+      <button id="stop" type="button" disabled hidden><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#circle-stop"></use></svg><span>End help</span></span></button>
+      <button id="close" type="button"><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#panel-right-close"></use></svg><span>Close panel</span></span></button>
     </div>
     <details id="ai-tools" hidden>
-      <summary>AI connection test</summary>
+      <summary><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#settings"></use></svg><span>AI connection test</span></span></summary>
       <p id="ai-config"></p>
       <div id="ai-options" hidden>
         <div id="cloud-options" hidden>
@@ -75,8 +78,9 @@
             <option value="hybrid">On this device when available</option>
           </select>
         </div>
-        <button id="prepare" type="button" disabled>Prepare on-device AI</button>
-        <button id="explain" type="button" disabled>Get an AI explanation</button>
+        <p id="prepare-hint">Preparing AI may download a large model.</p>
+        <button id="prepare" type="button" aria-describedby="prepare-hint" disabled><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#download"></use></svg><span>Prepare on-device AI</span></span></button>
+        <button id="explain" type="button" disabled><span class="pictogram-label"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="guide-icons.svg#message-circle"></use></svg><span>Get an AI explanation</span></span></button>
         <p id="ai-status" role="status"></p>
       </div>
     </details>

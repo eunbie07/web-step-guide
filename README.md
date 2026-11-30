@@ -1,58 +1,40 @@
 # Web Step Guide
 
-> Source release rehearsal draft. The included [LICENSE](LICENSE) contains the proposed Apache-2.0 text pending the project owner’s approval. Confirm the release and license before distributing this draft.
+Ask a public-service page a question in your own words, then check the answer where it appears on the page. Web Step Guide runs in a desktop Chrome side panel. Its first search stays on the device.
 
-Web Step Guide is a Chrome extension that helps people prepare for Free Muni for Seniors. It shows one step at a time, highlights the matching instruction on the official site, and confirms the preparation and route against what the page currently shows. It also guides visitors to Saturday hours for the San Francisco Main Library.
+**[Download the 0.2.1 reviewer ZIP](https://web-step-guide-cloud-test.web.app/downloads/web-step-guide-0.2.1.zip)** · [Install and reproduce the demo](docs/submission/judge-install-hosted.md) · [SHA-256](https://web-step-guide-cloud-test.web.app/downloads/web-step-guide-0.2.1.zip.sha256) · [Apache 2.0 license](LICENSE)
 
-## Build and install
+![Chrome displays the Firebase cloud answer alongside the highlighted SFMTA instruction for riders who do not have a registered Senior Clipper card.](docs/screenshots/04-highlight.jpg)
 
-Use Node.js 24.12 or newer and desktop Chrome 141 or newer. In the extracted source folder, run these commands.
+## Try the question from the demo
+
+1. Extract the ZIP. In desktop Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`.
+2. Open the SFMTA page and select **Web Step Guide** from Chrome’s Extensions menu. Ask “I don't have a registered Senior Clipper card. What do I upload if I apply online?” Choose **Find an answer**. [SFMTA Free Muni for Seniors](https://www.sfmta.com/fares/free-muni-seniors-ages-65)
+3. Choose **Review a Firebase request** to inspect the question and excerpts. **Allow once and ask** authorizes one device-first request. In the filmed profile the native model was unavailable and the answer was labelled **Answer from the text · Firebase cloud**.
+4. Choose **Show passage on page**. SFMTA’s instruction asks the rider to upload a copy or photo of a proof-of-age document. The demo ends at the highlighted instruction, before opening the application.
+
+The panel also answers questions on other regular pages with readable text. Try asking if you can register one of IANA’s example domains. Free Muni and the San Francisco Public Library have additional step-by-step guides. [IANA Example Domains](https://www.iana.org/help/example-domains) · [Chrome screenshot gallery](docs/screenshots/README.md)
+
+## How the answer reaches the page
+
+- The extension reads a bounded selection of visible text in the active tab. It excludes form inputs, hidden text and embedded frames. The first search can use the native Firebase model, a bundled English reading model, or word matching. A word match is labelled **Related passage**.
+- A reader can open a sharing preview with their question and up to four exact excerpts. After one-time consent, a hosted frame uses reCAPTCHA Enterprise App Check and calls Firebase AI Logic with `PREFER_ON_DEVICE`. The panel labels the returned path using the SDK’s inference source. [Firebase runtime](reviewer/source/host.mjs) · [On-device runtime](reviewer/source/local.mjs) · [Request and response format](reviewer/extension/ask/contract.mjs)
+- The model selects a passage. Before highlighting, the extension checks that the selected text is still there in the active document. Switching tabs or navigating clears the result. [Panel controller](reviewer/extension/ask/panel.mjs) · [Page reader](reviewer/extension/ask/reader.js)
+
+A developer reproduced consented cloud fallback and source highlighting on SFMTA and IANA in Chrome 159.0.8154.33. Both runs used the public 0.2.1 ZIP. A native Firebase success on this exact archive and independent use by older riders remain unverified. [Release evidence](docs/reviewer-verification.json)
+
+## Build the reviewer release
+
+Use Node.js 24.12 or newer, npm, and Python 3 for ZIP packaging. From the repository root:
 
 ```sh
 npm ci
 npm test
-npm run build
+npm run package:reviewer
 ```
 
-In Chrome, enter `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, and select `dist/`. Open **Web Step Guide** from the Extensions menu. The suggested keyboard shortcut is `Alt+Shift+U` (`Option+Shift+U` on macOS). Chrome shows your assigned shortcut at `chrome://extensions/shortcuts`.
+Load `dist/` in Chrome or use `output/web-step-guide-0.2.1.zip`. The release archive has SHA-256 `d3f6dd86ab84e1f527d07b3e6b64868328614932917fa1674c53ecf056377c18`. To build the unpacked extension and hosted assets without creating a ZIP, use `npm run build`.
 
-## Try Free Muni for Seniors
+The reviewer build points to the existing Firebase Hosting service. No Firebase account, billing method, or debug token is needed to try it. The build also produces the Firebase frame assets in `dist-review/site/`. Operators hosting their own copy must supply their own Firebase browser configuration and reCAPTCHA Enterprise site key. [Configuration example](review/firebase-config.example.js)
 
-1. Open the official instructions and select **Get help** in the extension panel. [SFMTA Free Muni for Seniors](https://www.sfmta.com/fares/free-muni-seniors-ages-65)
-2. For a fictional applicant, choose **Online** and **No** for the registered Senior Clipper card question.
-3. Select **Show my next step**, then **Show me where**. Look for the highlighted proof-of-age instruction and official application link.
-4. Select **Check this step** to confirm what to prepare. Stop at the public instructions. You can try another route with **Change choices**.
-
-Use `Tab` and `Shift+Tab` to navigate controls, `Space` to choose an option, and `Enter` to activate a button. The extension checks the live page and can pause guidance if it cannot confirm the instruction. [Fixed build quick start](docs/submission/judge-install.md)
-
-For a local practice run, start `npm run demo` and open the practice page. Try **Get help**, **Show me where**, and the highlighted **Show opening hours** button on the page. [Practice page](http://127.0.0.1:4173/practice.html)
-
-## Build the reviewer packages
-
-The packaging commands use `zip` and `unzip` and write both the archives and their SHA-256 checksums to `output/`.
-
-```sh
-npm run package:judge
-npm run package:judge:local
-npm run package:judge:hosted
-```
-
-The standard build runs the fixed guide and bundled A2UI step cards. The on-device reviewer build uses Firebase AI Logic with Chrome’s built-in English model on compatible devices. It can suggest a route from a brief fictional description or explain the current step before you select **Check this step**. The extension pages block network connections in that build. Chrome can load the public site and prepare its model separately. [On-device quick start](docs/submission/judge-install-local.md)
-
-The hosted reviewer build adds a separate HTTPS frame for consented AI explanations through Firebase AI Logic and reCAPTCHA App Check. A reviewer can use the current Firebase Hosting endpoint by installing the ZIP. To build the unpacked extension and Hosting files locally, run `npm run build:review`. It writes the extension, the frame assets, and Firebase Hosting configuration to `dist-review/`. [Hosted reviewer quick start](docs/submission/judge-install-hosted.md)
-
-The source includes the extension's public identity key and the HTTPS origin so every rebuild can open the same frame. The Hosting operator provides `dist-review/site/review-config.js` separately, based on the example below, with a domain-restricted Firebase browser key and reCAPTCHA web site key for the reviewer app. That runtime configuration is kept on the Hosting origin. Building the app runs locally. [Hosting configuration example](review/firebase-config.example.js) · [Firebase App Check setup](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider)
-
-## Test and configure Firebase
-
-The unit tests cover task and evidence checks, the Firebase adapter, and the route suggestion. Run `npm run test:chrome` for the local practice flow in a native Chrome panel, `npm run test:chrome:muni` or `npm run test:chrome:sfpl` for a live public page, and `npm run test:chrome:firebase` or `npm run test:chrome:muni-question` for the respective synthetic integration checks. The native harness starts the practice server when needed, so stop any manually started practice server before running it.
-
-The separate private development build includes settings to test cloud inference and automatic fallback. Set up a Firebase Web app with Firebase AI Logic and development App Check. Copy `firebase.example.json` to `firebase.local.json`, fill in the Web app configuration and supported cloud model, then run `GUIDE_FIREBASE_DEBUG=1 npm run build`. Load `dist-debug/` in a dedicated development profile. Follow Firebase’s debug provider guide to register a token privately for that profile. [Firebase AI Logic](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started) · [Development App Check](https://firebase.google.com/docs/app-check/web/debug-provider)
-
-The native inference checks can report whether a response came from `ON_DEVICE` or `IN_CLOUD`. `--local` requires a ready English model, `--cloud` requires a working cloud configuration, and `--fallback` requires a profile where Chrome reports the local model unavailable. Running `--cloud` or `--fallback` allows the test to send reviewed task context to your configured Firebase project. [Live test runner](tests/firebase-live.mjs)
-
-```sh
-node tests/firebase-live.mjs --local
-node tests/firebase-live.mjs --cloud
-node tests/firebase-live.mjs --fallback
-```
+The project uses Apache 2.0. The bundled model, runtime, and other dependencies have their own notices. [Project license](LICENSE) · [Bundled notices](reviewer/extension/THIRD_PARTY_NOTICES.txt) · [Reading model and runtime sources](reviewer/extension/ask/vendor/SOURCES.txt)

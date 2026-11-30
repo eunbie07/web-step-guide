@@ -1,0 +1,16 @@
+:root{color-scheme:light;font:18px/1.5 system-ui,sans-serif;color:#172d34;background:#fcfaf4}*{box-sizing:border-box}
+body{margin:0}main{max-width:36rem;margin:auto;padding:18px 16px 30px;overflow-wrap:anywhere}header{display:flex;align-items:center;gap:.55rem;font-weight:700;color:#174d4a;font-size:.91rem;border-bottom:1px solid #b4c6be;padding-bottom:13px}
+.mark{display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:8px;background:#19534f;color:#fff;font:700 1rem Georgia,serif}
+h1{font-family:Georgia,serif;font-size:clamp(1.85rem,8vw,2.55rem);line-height:1.14;margin:1.1rem 0 .55rem;letter-spacing:-.025em}
+p{margin:.55rem 0 1rem}label{display:block;font-weight:650;margin-bottom:.35rem}textarea{width:100%;resize:vertical;min-height:5.2rem;background:#fff;color:inherit;border:1.5px solid #708981;border-radius:9px;font:inherit;padding:11px}button{display:block;min-height:48px;font:650 1rem/1.3 system-ui,sans-serif;padding:.62rem 1rem;border-radius:9px;cursor:pointer}
+#ask{width:100%;background:#155750;color:white;border:1px solid #155750;margin-top:.55rem}#show{background:white;color:#144d47;border:1.5px solid #35756c}
+button:disabled{opacity:.6;cursor:default}:focus-visible{outline:3px solid #a94c00;outline-offset:3px}#message{font-size:.9rem;color:#415a57}
+#result{border-top:2px solid #27685c;padding-top:14px}h2{margin:0;color:#194a40;font-size:1rem}blockquote{margin:.65rem 0;border-left:4px solid #bca04a;padding:.5rem .75rem;font-size:1.08rem;font-weight:500;background:#f4f0df}
+#origin{font-size:.85rem;color:#435c56}button:hover{filter:brightness(.95)}[hidden]{display:none!important}
+
+#guide-nav, #cloud{border-top:1px solid #9ab6ac;margin-top:1rem;padding-top:.6rem}
+#guided,summary{display:block;min-height:48px;padding:.65rem 0;color:#154f47;font-weight:650;cursor:pointer}
+summary{display:list-item}#cloud-options{padding-left:1.5rem}#cloud-options li{margin-bottom:.5rem}
+#cloud-question{font-weight:650}#cancel-cloud{margin-top:.5rem}
+
+#close-panel{margin-top:1.25rem;border:1px solid #708981;background:transparent;color:#194a40}

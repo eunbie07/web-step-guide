@@ -23,9 +23,17 @@ const muniResultApi = {
   name: 'MuniPreparation',
   schema: z.object({
     preparation: z.string().max(140),
-    route: z.string().max(140)
+    route: z.string().max(140),
+    icon: z.enum(['credit-card', 'file-text', 'printer'])
   }).strict()
 };
+
+function pictogramLabel(icon, label) {
+  return html`<span class="pictogram-label">
+    <svg class="pictogram" aria-hidden="true" focusable="false"><use href=${'guide-icons.svg#' + icon}></use></svg>
+    <span>${label}</span>
+  </span>`;
+}
 
 class GuideStep extends A2uiLitElement {
   api = stepApi;
@@ -37,8 +45,8 @@ class GuideStep extends A2uiLitElement {
       <p class="surface-instruction" aria-hidden="true">${props.instruction}</p>
       <button id=${props.check ? 'muni-highlight' : 'library-highlight'} class="primary" type="button"
         aria-describedby="status"
-        @click=${props.highlight}>Show me where</button>
-      ${props.check ? html`<button id="muni-check" type="button" @click=${props.check}>Check this step</button>` : nothing}
+        @click=${props.highlight}>${pictogramLabel('search', 'Show me where')}</button>
+      ${props.check ? html`<button id="muni-check" type="button" aria-describedby="muni-feedback" @click=${props.check}>${pictogramLabel('list-checks', 'Check this step')}</button>` : nothing}
     `;
   }
 }
@@ -51,7 +59,7 @@ class LibraryHours extends A2uiLitElement {
     if (!props) return nothing;
     return html`
       <div class="result" id="hours-result" aria-hidden="true">
-        <span>Saturday</span>
+        <span>${pictogramLabel('clock', 'Saturday')}</span>
         <strong id="hours">${props.hours}</strong>
         <span>Hours shown on the library website</span>
       </div>
@@ -67,7 +75,7 @@ class MuniPreparation extends A2uiLitElement {
     if (!props) return nothing;
     return html`
       <div class="result" id="muni-result">
-        <h3 id="muni-result-title" tabindex="-1">What to prepare</h3>
+        <h3 id="muni-result-title" tabindex="-1">${pictogramLabel(props.icon, 'What to prepare')}</h3>
         <strong id="muni-preparation">${props.preparation}</strong>
         <span id="muni-route">${props.route}</span>
       </div>
@@ -109,7 +117,11 @@ export function createGuideSurface(element, { highlight, check }) {
       component = { component: stepApi.name, instruction, highlight: { event: { name: highlightAction, context: {} } } };
       if (branch) component.check = { event: { name: checkAction, context: {} } };
     } else {
-      component = branch ? { component: muniResultApi.name, preparation: branch.preparation, route: branch.route }
+      const preparationIcons = { 'online-card': 'credit-card', 'online-no-card': 'file-text', paper: 'printer' };
+      component = branch ? {
+        component: muniResultApi.name, preparation: branch.preparation, route: branch.route,
+        icon: preparationIcons[snapshot.branch]
+      }
         : { component: hoursApi.name, hours: snapshot.hours };
     }
     processor.processMessages([

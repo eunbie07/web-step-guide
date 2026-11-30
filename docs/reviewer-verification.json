@@ -1,0 +1,41 @@
+{
+  "version": "0.2.1",
+  "installer_sha256": "d3f6dd86ab84e1f527d07b3e6b64868328614932917fa1674c53ecf056377c18",
+  "chrome": "Chrome/159.0.8154.33",
+  "verification": "Developer runs in isolated Chrome profiles, November 30, 2026",
+  "filmed_run": {
+    "page": "https://www.sfmta.com/fares/free-muni-seniors-ages-65",
+    "question": "I don't have a registered Senior Clipper card. What do I upload if I apply online?",
+    "preview_excerpt_count": 4,
+    "native_model": "unavailable",
+    "sdk_source": "IN_CLOUD",
+    "quote": "If you do not have a registered Senior Clipper card, upload a copy or photo of a proof of age document.",
+    "source_highlighted": true,
+    "before_consent_requests_to_reviewer_host_appcheck_model": 0,
+    "after_consent_post_statuses": {
+      "Enterprise App Check": [
+        200
+      ],
+      "model": [
+        200
+      ]
+    }
+  },
+  "second_site": {
+    "page": "https://www.iana.org/help/example-domains",
+    "question": "Can our organization register or transfer one of these example domains for our own use?",
+    "answer": "They are not available for registration or transfer.",
+    "sdk_source": "IN_CLOUD",
+    "source_highlighted": true,
+    "after_consent_post_statuses": {
+      "Enterprise App Check": [
+        200
+      ],
+      "model": [
+        200
+      ]
+    }
+  },
+  "native_firebase_success_on_this_public_archive": "Unverified",
+  "independent_participant_observations": 0
+}

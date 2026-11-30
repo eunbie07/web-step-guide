@@ -21,10 +21,13 @@ const muniFeedback = document.querySelector('#muni-feedback');
 const muniChange = document.querySelector('#muni-change');
 const muniExplain = document.querySelector('#muni-explain');
 const muniAiProgress = document.querySelector('#muni-ai-progress');
+const muniReturn = document.querySelector('#muni-return');
+const muniSetup = document.querySelector('#muni-setup');
 const muniQuestionTools = document.querySelector('#muni-question-tools');
 const muniQuestionForm = document.querySelector('#muni-question-form');
 const muniQuestion = document.querySelector('#muni-question');
 const muniQuestionStatus = document.querySelector('#muni-question-status');
+const muniManualChoices = document.querySelector('#muni-manual-choices');
 const muniSuggest = document.querySelector('#muni-suggest');
 const muniUseSuggestion = document.querySelector('#muni-use-suggestion');
 const muniReviewCard = document.querySelector('#muni-review-card');
@@ -38,6 +41,7 @@ const aiStatus = document.querySelector('#ai-status');
 let connection;
 let connectionVersion = 0;
 let requestId = 0;
+let explanationRevision = 0;
 let pending;
 let preparation;
 let readyMode;
@@ -52,7 +56,7 @@ document.querySelector('#ai-config').textContent = cloudConfigured
   ? 'Cloud messages contain only reviewed details about the current step.'
   : 'AI suggestions and explanations run on this device. Chrome may need to download the model first.';
 if (firebaseConfigured && !cloudConfigured) {
-  document.querySelector('#ai-tools summary').textContent = 'AI on this device';
+  document.querySelector('#ai-tools .pictogram-label > span').textContent = 'AI on this device';
 }
 updateAiControls();
 
@@ -102,7 +106,10 @@ function updateAiControls() {
   prepare.disabled = !firebaseConfigured || mode.value === 'cloud' || Boolean(preparation);
   const canRun = mode.value === 'local' ? readyMode === 'local' : true;
   explain.disabled = !firebaseConfigured || connection?.snapshot?.state !== 'ready' ||
-    !routeAllowed(mode.value, consent.checked) || !canRun || Boolean(pending);
+    !routeAllowed(mode.value, consent.checked) || !canRun;
+  // A temporarily busy button must retain keyboard focus for the result.
+  explain.setAttribute('aria-disabled', String(explain.disabled || Boolean(pending)));
+  explain.setAttribute('aria-busy', String(Boolean(pending)));
   muniExplain.disabled = !routeAllowed(mode.value, consent.checked);
   muniExplain.setAttribute('aria-busy', String(Boolean(preparation || pending)));
 }
@@ -110,6 +117,16 @@ function updateAiControls() {
 function setMuniFeedback(message = '') {
   muniFeedback.textContent = message;
   muniFeedback.hidden = !message;
+  const check = document.activeElement;
+  if (!message || check?.id !== 'muni-check' || !document.hasFocus()) return;
+
+  // Keep the focused Check button and the beginning of its reply together at large print.
+  const button = check.getBoundingClientRect();
+  if (button.top < 0 || button.top >= innerHeight) return;
+  const focusMargin = 6;
+  const overflow = muniFeedback.getBoundingClientRect().bottom + focusMargin - innerHeight;
+  const distance = Math.min(overflow, button.top - focusMargin);
+  if (distance > 0) window.scrollBy({ top: distance, behavior: 'instant' });
 }
 
 function showMuniAiProgress(message = '') {
@@ -117,7 +134,28 @@ function showMuniAiProgress(message = '') {
   muniAiProgress.hidden = !message;
 }
 
+function modelDownloadMessage(state) {
+  if (state === 'downloadable') return 'On-device AI needs a download. You can use the guide now.';
+  if (state === 'downloading') return 'On-device AI is downloading. You can use the guide now.';
+}
+
+function offerReturnToGuide(trigger, message, modelState) {
+  const bounds = trigger.getBoundingClientRect();
+  const keepInView = document.hasFocus() && document.activeElement === trigger &&
+    bounds.bottom > 0 && bounds.top < innerHeight;
+  showMuniAiProgress(message);
+  const notice = trigger === explain ? aiStatus : muniAiProgress;
+  notice.after(muniReturn);
+  muniReturn.hidden = false;
+  muniSetup.hidden = modelState !== 'downloadable';
+  if (!muniSetup.hidden) muniReturn.after(muniSetup);
+  if (keepInView) trigger.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
 function discardAi(clearHighlight = false) {
+  explanationRevision++;
+  preparation?.abort();
+  preparation = undefined;
   clearTimeout(pending?.timer);
   pending?.controller.abort();
   pending = undefined;
@@ -125,6 +163,8 @@ function discardAi(clearHighlight = false) {
   explanation.textContent = '';
   aiStatus.textContent = '';
   showMuniAiProgress();
+  muniReturn.hidden = true;
+  muniSetup.hidden = true;
   if (clearHighlight) connection?.port?.postMessage({ kind: 'clear' });
   updateAiControls();
 }
@@ -135,7 +175,6 @@ function endHelp(message) {
   connection = undefined;
   clearTimeout(previous?.connectTimer);
   previous?.port?.disconnect();
-  preparation = undefined;
   discardAi();
   consent.checked = false;
   muniChoices.reset();
@@ -170,8 +209,12 @@ function receive(session, message) {
   if (connection !== session || !Number.isSafeInteger(message.revision)) return;
   const muni = session.task === 'muni';
   if (message.kind === 'muni-check-result' && muni && session.snapshot?.state === 'ready' &&
-      session.snapshot.revision === message.revision && message.result === 'not-in-view') {
-    setMuniFeedback('Select “Show me where” to bring the official instructions into view, then check again.');
+      session.snapshot.revision === message.revision) {
+    if (message.result === 'covered') {
+      setMuniFeedback('Close the popup or scroll.');
+    } else if (message.result === 'not-in-view') {
+      setMuniFeedback('Select “Show me where”.');
+    }
     return;
   }
   if (message.kind === 'snapshot' &&
@@ -199,6 +242,7 @@ function receive(session, message) {
       pending.revision === message.revision && isCurrentRequest(session.snapshot, pending, consent.checked)) {
     if (pending.result) {
       const { source, text } = pending.result;
+      const { trigger } = pending;
       const checked = parseExplanation(text, pending.task, pending.branch);
       discardAi();
       if (checked) {
@@ -207,7 +251,7 @@ function receive(session, message) {
       }
       aiStatus.textContent = checked ? `Response source: ${source}.` :
         `Response source: ${source}. Using the reviewed guide.`;
-      if (muni && !checked) showMuniAiProgress('Use the step above for the verified instructions.');
+      if (muni && !checked) offerReturnToGuide(trigger, 'Use the guide to see the official instructions.');
       return;
     }
     if (!pending.started) runExplanation(session, pending);
@@ -264,22 +308,27 @@ chrome.runtime.onConnect.addListener(port => {
   });
 });
 
-async function modelPreparation() {
+async function modelPreparation(allowDownload) {
   const initiatingMode = mode.value;
-  const operation = {};
+  const operation = new AbortController();
   preparation = operation;
   readyMode = undefined;
   aiStatus.textContent = 'Checking on-device AI…';
   updateAiControls();
   try {
-    await prepareModel(initiatingMode, fraction => {
+    const availability = await prepareModel(initiatingMode, fraction => {
       if (preparation === operation) {
         aiStatus.textContent = `Downloading on-device AI: ${Math.round(fraction * 100)}%.`;
       }
-    }, connection?.snapshot?.branch);
+    }, connection?.snapshot?.branch, { allowDownload, signal: operation.signal });
     if (preparation !== operation) return;
+    if (availability !== 'available') {
+      aiStatus.textContent = modelDownloadMessage(availability);
+      return availability;
+    }
     readyMode = initiatingMode;
     aiStatus.textContent = 'On-device AI is ready.';
+    return availability;
   } catch (error) {
     if (preparation === operation) aiStatus.textContent = `On-device AI is unavailable (${error.code || error.name}).`;
   } finally {
@@ -292,9 +341,9 @@ function confirm(session, request) {
   session.port.postMessage({ kind: 'confirm', revision: request.revision, requestId: request.id });
 }
 
-function requestExplanation() {
+function requestExplanation(trigger) {
   const session = connection;
-  if (explain.disabled || !session || session.snapshot?.state !== 'ready') return;
+  if (explain.disabled || pending || session?.snapshot?.state !== 'ready') return;
   discardAi();
   const request = {
     id: ++requestId,
@@ -303,6 +352,7 @@ function requestExplanation() {
     task: session.task,
     branch: session.snapshot.branch,
     mode: mode.value,
+    trigger,
     controller: new AbortController()
   };
   pending = request;
@@ -310,7 +360,7 @@ function requestExplanation() {
     if (pending !== request) return;
     discardAi();
     aiStatus.textContent = 'AI took too long. The reviewed guide is available.';
-    if (request.task === 'muni') showMuniAiProgress('The explanation took too long. You can continue with the step above.');
+    if (request.task === 'muni') offerReturnToGuide(trigger, 'The explanation took too long. You can continue with the official instructions.');
   }, 30_000);
   aiStatus.textContent = 'Checking the current step…';
   if (session.task === 'muni') showMuniAiProgress('Preparing an explanation…');
@@ -336,8 +386,10 @@ async function runExplanation(session, request) {
   } catch (error) {
     if (connection !== session || pending !== request) return;
     discardAi();
-    aiStatus.textContent = `AI is unavailable (${error.code || error.name}). The reviewed guide is available.`;
-    if (request.task === 'muni') showMuniAiProgress('The explanation is unavailable. You can continue with the step above.');
+    const guidance = request.mode === 'local' ? modelDownloadMessage(error.availability) : undefined;
+    aiStatus.textContent = guidance || `AI is unavailable (${error.code || error.name}). The reviewed guide is available.`;
+    if (request.task === 'muni') offerReturnToGuide(request.trigger,
+      guidance || 'The explanation is unavailable. You can continue with the official instructions.', error.availability);
   }
 }
 
@@ -362,7 +414,7 @@ const muniSuggestions = new Map([
 
 const muniClarifications = new Map([
   ['clarify-card', 'Check whether you have a Senior Clipper card. Select “Review online card choices” for help with the registration question.'],
-  ['clarify-route', 'Do you want to apply online or use a paper form? Choose the option you prefer above.'],
+  ['clarify-route', 'Do you want to apply online or use a paper form?'],
   ['unsupported', 'This guide covers preparing for a new Free Muni application. Check the official page for other questions.']
 ]);
 
@@ -376,9 +428,19 @@ function clearMuniSuggestion() {
   questionRequest = undefined;
   suggestedChoice = undefined;
   muniSuggest.setAttribute('aria-busy', 'false');
+  muniManualChoices.hidden = true;
   muniUseSuggestion.hidden = true;
   muniReviewCard.hidden = true;
   showMuniQuestionStatus();
+}
+
+function offerManualChoices(message) {
+  const rect = muniSuggest.getBoundingClientRect();
+  const keepInView = document.hasFocus() && document.activeElement === muniSuggest &&
+    rect.bottom > 0 && rect.top < innerHeight;
+  showMuniQuestionStatus(message);
+  muniManualChoices.hidden = false;
+  if (keepInView) muniSuggest.scrollIntoView({ block: 'nearest' });
 }
 
 function closeMuniQuestion() {
@@ -403,12 +465,13 @@ async function askMuniQuestion(event) {
     const answer = await suggestMuniChoice(question, { signal: request.signal, infer: inferMuniQuestionOnDevice });
     if (questionRequest !== request || connection !== session || muniQuestionTools.hidden) return;
     suggestedChoice = muniSuggestions.get(answer);
-    showMuniQuestionStatus(suggestedChoice ? `Suggested choice: ${suggestedChoice.label}. Check that it fits your situation.`
+    if (answer === 'clarify-route') offerManualChoices(muniClarifications.get(answer));
+    else showMuniQuestionStatus(suggestedChoice ? `Suggested choice: ${suggestedChoice.label}. Check that it fits your situation.`
       : muniClarifications.get(answer));
     muniUseSuggestion.hidden = !suggestedChoice;
     muniReviewCard.hidden = answer !== 'clarify-card';
   } catch {
-    if (questionRequest === request) showMuniQuestionStatus('A suggestion is unavailable on this device. You can still choose above.');
+    if (questionRequest === request) offerManualChoices('No AI suggestion.');
   } finally {
     if (questionRequest === request) {
       questionRequest = undefined;
@@ -437,13 +500,23 @@ function changeMuniChoices() {
 async function explainMuniStep() {
   const snapshot = connection?.snapshot;
   if (muniExplain.disabled || preparation || pending || snapshot?.task !== 'muni' || snapshot.state !== 'ready') return;
-  if (mode.value === 'local' && readyMode !== 'local') {
-    showMuniAiProgress('Getting the on-device model ready. You can continue with the step above.');
-    await modelPreparation();
+  if (mode.value === 'local') {
+    discardAi();
+    const revision = explanationRevision;
+    showMuniAiProgress('Checking on-device AI. You can use the guide now.');
+    const availability = await modelPreparation(false);
+    // Changing consent, mode or the guide ends this click, even if the
+    // controls have returned to their old values by the time preparation ends.
+    if (explanationRevision !== revision) return;
+    const guidance = modelDownloadMessage(availability);
+    if (guidance) {
+      offerReturnToGuide(muniExplain, guidance, availability);
+      return;
+    }
   }
   if (connection?.snapshot !== snapshot) return;
-  if (explain.disabled) showMuniAiProgress('The explanation is unavailable. You can continue with the step above.');
-  else requestExplanation();
+  if (explain.disabled) offerReturnToGuide(muniExplain, 'The explanation is unavailable. You can continue with the official instructions.');
+  else requestExplanation(muniExplain);
 }
 
 async function closePanel() {
@@ -479,9 +552,19 @@ function checkMuniSnapshot(snapshot) {
   }
 }
 
-muniChoices.addEventListener('change', () => {
+muniChoices.addEventListener('change', event => {
   clearMuniSuggestion();
-  refreshMuniChoices();
+  const ready = refreshMuniChoices();
+  const selectedRow = event.target.closest('label');
+  if (!ready || !selectedRow) return;
+
+  // Reveal the next action only when the selected answer can stay in view.
+  // Keyboard focus remains on the radio so arrow-key navigation still works.
+  const padding = 6;
+  const distance = muniContinue.getBoundingClientRect().bottom + padding - innerHeight;
+  if (distance > 0 && selectedRow.getBoundingClientRect().top - distance >= padding) {
+    window.scrollBy({ top: distance, behavior: 'instant' });
+  }
 });
 muniChoices.addEventListener('submit', event => {
   event.preventDefault();
@@ -499,6 +582,12 @@ muniQuestionTools.addEventListener('toggle', () => {
   if (!muniQuestionTools.open) closeMuniQuestion();
 });
 muniQuestionForm.addEventListener('submit', askMuniQuestion);
+muniManualChoices.addEventListener('click', () => {
+  if (muniManualChoices.hidden || !muniQuestionTools.open || connection?.task !== 'muni' || muniChoices.hidden) return;
+  closeMuniQuestion();
+  (muniChoices.querySelector('[name="apply-route"]:checked') ??
+    muniChoices.querySelector('[name="apply-route"]')).focus();
+});
 muniUseSuggestion.addEventListener('click', () => {
   if (!suggestedChoice || connection?.task !== 'muni' || muniChoices.hidden) return;
   const { route, card } = suggestedChoice;
@@ -512,14 +601,20 @@ muniReviewCard.addEventListener('click', () => {
 });
 muniChange.addEventListener('click', changeMuniChoices);
 muniExplain.addEventListener('click', explainMuniStep);
+muniReturn.addEventListener('click', () => {
+  if (connection?.snapshot?.task === 'muni' && connection.snapshot.state === 'ready') {
+    guideSurface.querySelector('#muni-highlight')?.focus();
+  }
+});
+muniSetup.addEventListener('click', () => {
+  document.querySelector('#ai-tools').open = true;
+  prepare.focus();
+});
 highlight.addEventListener('click', () => highlightSnapshot(connection?.snapshot));
 consent.addEventListener('change', () => discardAi(!consent.checked));
-mode.addEventListener('change', () => {
-  preparation = undefined;
-  discardAi(true);
-});
-prepare.addEventListener('click', modelPreparation);
-explain.addEventListener('click', requestExplanation);
+mode.addEventListener('change', () => discardAi(true));
+prepare.addEventListener('click', () => modelPreparation(true));
+explain.addEventListener('click', () => requestExplanation(explain));
 chrome.tabs.onActivated.addListener(({ windowId, tabId }) => {
   if (connection?.windowId === windowId && connection.tabId !== tabId) endHelp('Tab changed. Select Get help to start again.');
 });

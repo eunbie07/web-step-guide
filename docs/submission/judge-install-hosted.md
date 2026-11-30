@@ -1,22 +1,41 @@
-# Web Step Guide — Chrome reviewer build
+# Try Web Step Guide 0.2.1 in desktop Chrome
 
-Use this build to prepare for Free Muni for Seniors on the official SFMTA page. It uses Firebase AI Logic for an optional explanation of the checked step. The cloud path uses reCAPTCHA App Check. A written question in **Help me choose** stays on the device.
+You will ask San Francisco’s Free Muni page a question, review what Firebase may receive, and check the answer against the original instruction. Stop when the passage is highlighted. The exercise uses a fictional rider and requires no personal information, application, login, payment method, or API key.
 
-## Install and open the guide
+## 1. Install the reviewer build
 
-1. Extract the ZIP. In desktop Chrome, open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**. Select the extracted `web-step-guide` folder that contains `manifest.json`. If you ran `npm run build:review` from source, select `dist-review/extension`.
-2. Open the [official Free Muni for Seniors page](https://www.sfmta.com/fares/free-muni-seniors-ages-65). Select **Web Step Guide (Reviewer App Check Pilot)** from Chrome's Extensions menu.
-3. Select **Get help**. For this example, imagine you own a regular Clipper card and want to apply online. Choose **Online** and **No** for having a registered Senior Clipper card. If you want to try the optional written question, follow the next paragraph before choosing **Show my next step**.
+1. Use a fresh, regular desktop Chrome profile. Chrome 141 or later can install the extension. The demo ran in Chrome 159.0.8154.33 with an English interface.
+2. Download and unzip the reviewer archive. It contains a folder named `web-step-guide-0.2.1` with `manifest.json` inside. [Download the public ZIP](https://web-step-guide-cloud-test.web.app/downloads/web-step-guide-0.2.1.zip)
+3. Open `chrome://extensions`. Turn on **Developer mode**, choose **Load unpacked**, and select that folder. Look for **Web Step Guide** version **0.2.1**.
 
-With the English on-device model ready and the choices visible, open **Help me choose**. Enter “I have a blue Clipper card and want to apply online. Is it the right card?” and select **Suggest a choice**. If prompted to clarify, select **Review online card choices**. The guide selects **I’m not sure** and waits for your answer. For the fictional applicant who only has a regular card, select **No**. You can change any suggestion yourself. [Clipper card registration](https://www.clippercard.com/register.html)
+If you already have a 0.2.1 preview, use the download above in the new profile. The archive used in the video has SHA-256 `d3f6dd86ab84e1f527d07b3e6b64868328614932917fa1674c53ecf056377c18`. [Published checksum](https://web-step-guide-cloud-test.web.app/downloads/web-step-guide-0.2.1.zip.sha256)
 
-Select **Show my next step**. To request an explanation, use **AI connection test** while this step is open. Select **Show me where** to highlight the official instruction and link, then **Check this step** to see the preparation card. Stop on the public information page. **Change choices** returns you to the card question.
+## 2. Reproduce the video
 
-The guide follows your Chrome font-size preference. You can navigate the panel with `Tab` and `Shift+Tab`, select a choice with `Space`, and activate a button with `Enter`.
+1. Open the official Free Muni page. With that tab active, open Chrome’s **Extensions** menu and select **Web Step Guide**. The side panel opens to **Ask this page**. [SFMTA Free Muni for Seniors](https://www.sfmta.com/fares/free-muni-seniors-ages-65)
+2. Enter the question below under **Your question**. Choose **Find an answer** and wait for the first result. This search runs locally. A result labelled **Related passage** is a word match.
 
-## Verify the response source
+   > I don't have a registered Senior Clipper card. What do I upload if I apply online?
 
-1. In a compatible profile with an English model ready, choose **On this device only** in **AI connection test** and select **Get an AI explanation** while the step is open. Look for **Response source: ON_DEVICE**. To prepare a model, select **Prepare on-device AI** and wait for readiness. Chrome may download model files. For the contest’s Gemini Nano 4 configuration, enable **Gemma 4 for Built-in AI** at `chrome://flags/#gemma4-for-built-in-ai` in a compatible profile and relaunch if prompted. The tested Chrome 158 profile used that setting. [Contest FAQ](https://firebasehybridaihackathon.devpost.com/details/faqs) · [Chrome Prompt API requirements](https://developer.chrome.com/docs/ai/prompt-api)
-2. To test fallback, open a fresh Chrome profile without a ready English model. In that profile, repeat the unpacked installation, open the official page and extension, and select **Get help** → **Online** → **No** → **Show my next step**.
-3. Expand **AI connection test**. Choose **On this device when available** under **Where to run**, read and check **Allow sending the reviewed step to Firebase**, then select **Get an AI explanation**. Look for **Response source: IN_CLOUD**. To test a direct cloud request, select **Cloud only** and request the explanation again. The hosted path uses App Check and requires no reviewer sign-in or debug token.
-4. Choose **Show me where** and **Check this step** to finish the guide. Use **Change choices** to try the paper route. The fixed guide also works if AI is unavailable.
+3. Choose **Review a Firebase request**. Read the question and the proposed excerpts. The video shows four. To keep the local result, close the preview without sending. To follow the demo, choose **Allow once and ask**. Consent applies only to this question and these excerpts for this request.
+4. Check the heading above the returned passage. When the native model is unavailable and cloud fallback succeeds, it reads **Answer from the text · Firebase cloud**. On a model-ready profile, **Answer from the text · Firebase on device** is also a valid outcome for this request.
+5. Choose **Show passage on page**. On the SFMTA page, the highlighted instruction should say:
+
+   > If you do not have a registered Senior Clipper card, upload a copy or photo of a proof of age document.
+
+   Check the condition about the card and the document to prepare. That completes the demo. [Original SFMTA instruction under the online option](https://www.sfmta.com/fares/free-muni-seniors-ages-65)
+
+**Video landmarks.** At 0:20 the reader reviews the excerpts, at 0:26 they allow one request, at 0:34 the panel identifies Firebase cloud, and at 0:41 they select the passage. These are playback positions in the edited demo.
+
+## 3. Try your own question
+
+On another regular webpage, activate **Web Step Guide** from the toolbar again and ask a question about visible text. For a second reproducible example, open IANA’s page and ask “Can our organization register or transfer one of these example domains for our own use?” Choose **Show passage on page** and look for the sentence saying the domains are unavailable for registration or transfer. [IANA Example Domains](https://www.iana.org/help/example-domains)
+
+## If your screen looks different
+
+- **The panel cannot read the page.** Return to the SFMTA tab and open the extension from its toolbar action. Text inside forms, images and embedded frames is outside the search.
+- **The page changed or the highlight disappeared.** Ask again on the active tab. The extension checks that the source still matches before showing it.
+- **Firebase could not answer.** The local result remains available. Check the connection and retry the reviewed request once. Free-tier quota can affect the cloud path. A local result or **Firebase on device** does not confirm a cloud fallback.
+- **No passage supports your question.** Try a shorter question with wording from the page. For the filmed case, use the question in step 2 on the English SFMTA page.
+
+You can also open the panel using **Alt+Shift+U** (**Option+Shift+U** on macOS) if Chrome has assigned the default shortcut. Press **Escape** to close it.

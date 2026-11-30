@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Web Step Guide",
+  "version": "0.2.1",
+  "description": "Ask about this page, see the source, and follow a verified guide on supported services.",
+  "minimum_chrome_version": "141",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "sidePanel"
+  ],
+  "action": {
+    "default_title": "Ask this page · Web Step Guide"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "ask/panel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/practice.html",
+        "https://sfpl.org/locations",
+        "https://sfpl.org/locations/",
+        "https://www.sfmta.com/fares/free-muni-seniors-ages-65",
+        "https://www.sfmta.com/fares/free-muni-seniors-ages-65/"
+      ],
+      "run_at": "document_end",
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "highlight.css"
+      ]
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+U",
+        "mac": "Alt+Shift+U"
+      }
+    }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr52OLt0PIlj+b7A+VE6J/H3FOOZUb1tRQtTifrKLkdcdnU4iDcJCnoG/eC4YrsujKJCDwjbAAKmx1jiULVuge2vmlXkXtlG/a+el14OVptNr8MMS8MRD9dcBXu/a9/c2zqnA78oMWuVBqD/H/pmCSgTNMnnWOtNkoUzqhnlkHBYOGgp7BfIDbWuYozxQca7WWPdRkanoLOkGvSEk0dD13TofNnocy8cygaN0/25i/VxjYt+25S+uNN8eQIGlcM3zHdprahNeOU8zC6UfSkb5uUC78bCXEJoCpCqi345eOOqiJhUojfZLr1se0DbJYoZNezye8P31MxATu/8CSe74/QIDAQAB",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'none'; connect-src 'self'; frame-src https://web-step-guide-cloud-test.web.app"
+  },
+  "version_name": "0.2.1 · Ask and guide"
+}

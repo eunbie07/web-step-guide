@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Web Step Guide · Ask this page</title><link rel="stylesheet" href="panel.css"><script type="module" src="panel.mjs"></script></head>
+<body><main><header><span class="mark" aria-hidden="true">W</span><span>Web Step Guide</span></header>
+<h1 id="title">Ask this page</h1><p id="intro"></p>
+<form id="form"><label for="question" id="label"></label><textarea id="question" rows="3" maxlength="400" required></textarea>
+<button type="submit" id="ask"></button></form>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="result" aria-labelledby="answer-title" hidden><h2 id="answer-title" tabindex="-1"></h2>
+<blockquote id="quote"></blockquote><p id="origin"></p><button id="show" type="button"></button></section>
+<nav id="guide-nav" hidden><a id="guided" href="../panel.html"></a></nav>
+<details id="cloud" hidden><summary id="cloud-label"></summary>
+<p id="cloud-info"></p><p class="provider-info"><span id="provider-notice"></span> <a id="privacy-link" target="_blank" rel="noopener noreferrer" href="https://policies.google.com/privacy"></a> · <a id="terms-link" target="_blank" rel="noopener noreferrer" href="https://policies.google.com/terms"></a></p><p id="cloud-question"></p><ol id="cloud-options"></ol>
+<button id="send-cloud" type="button"></button><button id="cancel-cloud" type="button" hidden></button>
+<p id="cloud-status" role="status" aria-live="polite"></p></details>
+<button id="close-panel" type="button"></button>
+</main></body></html>

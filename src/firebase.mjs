@@ -76,39 +76,67 @@ function getModel(mode, branch) {
         }
       }
     });
-    if (mode === 'local') requireLocalAdapter(model);
+    if (mode === 'local') restrictToInstalledModel(model);
     models.set(key, model);
   }
   return models.get(key);
 }
 
-function requireLocalAdapter(model) {
+function restrictToInstalledModel(model) {
   // The pinned SDK dispatches to cloud when it cannot construct a Chrome adapter.
-  if (model.chromeAdapter?.mode !== InferenceMode.ONLY_ON_DEVICE) {
+  const adapter = model.chromeAdapter;
+  const native = adapter?.languageModelProvider;
+  if (adapter?.mode !== InferenceMode.ONLY_ON_DEVICE || !native || native !== globalThis.LanguageModel) {
     throw new Error('The local Firebase adapter is unavailable.');
   }
+  // SDK 3.1 accepts "downloadable" for ONLY_ON_DEVICE and then calls create(),
+  // which can start a download. Chrome can evict a model after the panel's check.
+  async function requireAvailable(options) {
+    const state = await native.availability(options);
+    options.signal?.throwIfAborted();
+    if (state !== 'available' || native !== globalThis.LanguageModel) {
+      const error = new Error('The on-device model is not available.');
+      error.availability = state;
+      throw error;
+    }
+    return state;
+  }
+  adapter.languageModelProvider = {
+    availability: requireAvailable,
+    async create(options) {
+      await requireAvailable(options);
+      return native.create(options);
+    }
+  };
 }
 
-export async function prepareModel(mode, onProgress, branch) {
+export async function prepareModel(mode, onProgress, branch, { allowDownload = true, signal } = {}) {
   if (mode !== 'local' && mode !== 'hybrid') throw new Error('Choose an on-device mode first.');
-  const model = getModel('local', branch);
+  if (!firebaseConfigured) throw new Error('Firebase mode is unavailable.');
   const languageModel = globalThis.LanguageModel;
+  if (typeof languageModel?.availability !== 'function') throw new Error('The on-device Prompt API is unavailable.');
+  signal?.throwIfAborted();
   const availability = await languageModel.availability(onDeviceOptions);
-  if (availability === 'downloadable' || availability === 'downloading') {
+  signal?.throwIfAborted();
+  if (!['available', 'downloadable', 'downloading'].includes(availability) || languageModel !== globalThis.LanguageModel) {
+    throw new Error('The on-device model is not available.');
+  }
+  if (!allowDownload) return availability;
+  if (availability !== 'available') {
     // Await Chrome's download directly. The pinned SDK can lose its in-flight
     // promise when a download rejects before initializeDeviceModel awaits it.
     const session = await languageModel.create({
       ...onDeviceOptions,
+      signal,
       monitor(monitor) {
         monitor.addEventListener('downloadprogress', event => onProgress?.(event.loaded));
       }
     });
     session.destroy();
   }
-  if (await languageModel.availability(onDeviceOptions) !== 'available') {
-    throw new Error('The on-device model is not available.');
-  }
-  await model.initializeDeviceModel();
+  signal?.throwIfAborted();
+  await getModel('local', branch).initializeDeviceModel();
+  return 'available';
 }
 
 export async function explainWithFirebase(mode, prompt, { signal, branch } = {}) {
@@ -137,7 +165,7 @@ export async function inferMuniQuestionOnDevice(prompt, { signal } = {}) {
       promptOptions: { responseConstraint: muniQuestionSchema, signal }
     }
   });
-  requireLocalAdapter(model);
+  restrictToInstalledModel(model);
   await model.initializeDeviceModel();
   signal?.throwIfAborted();
   const { response } = await model.generateContent(prompt, { signal, timeout: 30_000 });

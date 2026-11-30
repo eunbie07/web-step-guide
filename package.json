@@ -1,10 +1,10 @@
 {
   "name": "senior-web-guide",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
+    "build": "node reviewer/build.mjs",
     "build:review": "node review/build.mjs",
     "package:judge": "node scripts/package-judge.mjs",
     "package:judge:local": "node scripts/package-judge.mjs --local-review",
@@ -15,7 +15,9 @@
     "test:chrome:firebase": "node tests/firebase-chrome.mjs",
     "test:chrome:muni": "node tests/muni-chrome.mjs",
     "test:chrome:muni-question": "node tests/muni-question-chrome.mjs",
-    "test:chrome:sfpl": "node tests/sfpl-chrome.mjs"
+    "test:chrome:sfpl": "node tests/sfpl-chrome.mjs",
+    "build:fixed-guide": "node build.mjs",
+    "package:reviewer": "npm run build && python3 reviewer/package.py"
   },
   "dependencies": {
     "@a2ui/lit": "0.16.0",

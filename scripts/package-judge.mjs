@@ -13,7 +13,7 @@ const folder = 'web-step-guide';
 const localReview = process.argv.includes('--local-review');
 const hostedReview = process.argv.includes('--hosted-review');
 assert.ok(!(localReview && hostedReview), 'Choose one reviewer build.');
-const runtimeFiles = ['background.js', 'content.js', 'highlight.css', 'manifest.json', 'panel.css', 'panel.html', 'panel.js'];
+const runtimeFiles = ['background.js', 'content.js', 'guide-icons.svg', 'highlight.css', 'manifest.json', 'panel.css', 'panel.html', 'panel.js'];
 const files = ['README.md', 'THIRD_PARTY_NOTICES.txt', ...runtimeFiles];
 const secretPatterns = [/(?<![0-9A-Za-z_-])AIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])/, /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/];
 const sha256 = contents => createHash('sha256').update(contents).digest('hex');
@@ -51,7 +51,8 @@ async function thirdPartyNotices(buildDir) {
       : (await readFile(join(directory, notice), 'utf8')).trim()));
     return `${header}\n${texts.join('\n\n')}`;
   }));
-  return ['Third-party licenses and notices for the bundled build', ...entries, apache].join('\n\n') + '\n';
+  const icons = await readFile(join(root, 'licenses', 'lucide.txt'), 'utf8');
+  return ['Third-party licenses and notices for the bundled build', ...entries, 'Lucide 1.8.0', icons.trim(), apache].join('\n\n') + '\n';
 }
 
 await mkdir(output, { recursive: true });

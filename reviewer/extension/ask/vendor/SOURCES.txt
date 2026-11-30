@@ -1,0 +1,5 @@
+Original model: https://huggingface.co/csarron/mobilebert-uncased-squad-v2
+ONNX model and vocabulary: https://huggingface.co/onnx-community/mobilebert-uncased-squad-v2-ONNX/tree/a8d7291835b8b6481505577f2aa98db0d3a4f601
+Model SHA-256: a59cc2b740b9ad10299e3280bc9e7ef325a3fa98b9e39f1d9a8ebfb9d2384083
+Runtime: onnxruntime-web 1.20.1, Microsoft Corporation, MIT. https://www.npmjs.com/package/onnxruntime-web/v/1.20.1
+Only packaged model files and WebAssembly are loaded at runtime.

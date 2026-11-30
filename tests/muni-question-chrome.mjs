@@ -165,8 +165,16 @@ async function verify(extensionDir) {
       await panel.activate('#muni-question-tools summary');
       await panel.evaluate('globalThis.testQuestionReadiness = "unavailable"');
       await ask(question);
-      await until(async () => (await status()).startsWith('A suggestion is unavailable'), 'usable manual path');
+      await until(async () => (await status()) === 'No AI suggestion.', 'usable manual path');
       assert.equal(await panel.evaluate('document.querySelector("#muni-continue").disabled'), false);
+      const beforeRecovery = await choices();
+      await panel.key('Tab', 9);
+      assert.equal(await panel.evaluate('document.activeElement.id'), 'muni-manual-choices');
+      await panel.key('Enter', 13);
+      assert.deepEqual(await choices(), beforeRecovery);
+      assert.equal(await panel.evaluate('document.activeElement.name'), 'apply-route');
+      assert.equal(await panel.evaluate('document.activeElement.checked'), true);
+      await panel.activate('#muni-question-tools summary');
       await panel.evaluate('globalThis.testQuestionReadiness = "available"');
       await ask('This is a stale question.');
       await until(() => panel.evaluate('typeof globalThis.finishStaleQuestion === "function"'), 'waiting for local model');

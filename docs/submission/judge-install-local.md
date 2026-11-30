@@ -1,5 +1,7 @@
 # Web Step Guide — Chrome reviewer build with on-device AI
 
+This page covers the earlier guided build. For the public 0.2.1 question panel and the filmed cloud fallback, use the [current judge installation guide](judge-install-hosted.md).
+
 Try the guide on the official Free Muni for Seniors instructions. A compatible desktop Chrome runs the model through Firebase AI Logic on the device. This package requires no account or Firebase credentials. It can reach the public SFMTA page through normal browser navigation. Its extension pages cannot make network connections.
 
 ## Install and prepare the model

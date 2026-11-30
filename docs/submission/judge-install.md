@@ -1,5 +1,7 @@
 # Web Step Guide — Chrome reviewer build
 
+This page covers the earlier guided build. For the public 0.2.1 question panel and the filmed cloud fallback, use the [current judge installation guide](judge-install-hosted.md).
+
 Try the Free Muni for Seniors guide on the official SFMTA website. The guide takes you to the instruction that applies to your choices and highlights both that instruction and the official link on the page.
 
 ## Install

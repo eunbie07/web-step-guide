@@ -81,6 +81,15 @@ function unique(nodes, matches) {
   if (candidates.length === 1) return candidates[0];
 }
 
+// innerText still includes an inline run at opacity zero. It cannot establish
+// the official wording while a part of the sentence is visually absent.
+function hasTransparentText(node) {
+  return [...node.querySelectorAll('*')].some(part =>
+    part.checkVisibility({ visibilityProperty: true }) &&
+    !part.checkVisibility({ visibilityProperty: true, opacityProperty: true }) &&
+    part.textContent.trim().length > 0);
+}
+
 function inspectMuni(branch) {
   const unavailable = { state: 'unavailable' };
   const main = unique(document.querySelectorAll('main#main'), visible);
@@ -112,21 +121,37 @@ function inspectMuni(branch) {
   const anchors = section.flatMap(block => [...block.querySelectorAll('a[href]')]);
   const destination = isPaper ? muniPaperUrl : muniOnlineUrl;
   const route = unique(anchors, link => visible(link) && link.href === destination);
-  if (!node || !route || !visibleText(route) || route.closest('[aria-disabled="true"]')) return unavailable;
+  if (!node || hasTransparentText(node) || !route || !visibleText(route) ||
+      route.closest('[aria-disabled="true"]')) return unavailable;
   const label = visibleText(route);
   if (isPaper ? !/^Free Muni for Seniors & People with Disabili(?:ties|lties) Application - English$/.test(label)
     : label !== 'Apply online now') return unavailable;
   return { state: 'ready', node, route };
 }
 
-function onScreen(node) {
-  const rect = node.getBoundingClientRect();
-  const left = Math.max(0, rect.left);
-  const top = Math.max(0, rect.top);
-  const right = Math.min(innerWidth, rect.right);
-  const bottom = Math.min(innerHeight, rect.bottom);
-  return left < right && top < bottom &&
-    node.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+function instructionVisibility(node) {
+  const textNodes = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  let hasWordInView = false;
+  // Only the short, already matched official sentence is inspected. Its block
+  // can extend well past the last word or wrap beyond a magnified viewport.
+  for (let text = textNodes.nextNode(); text; text = textNodes.nextNode()) {
+    const owner = text.parentElement;
+    if (getComputedStyle(owner).visibility !== 'visible') continue;
+    for (const word of text.data.matchAll(/\S+/gu)) {
+      range.setStart(text, word.index);
+      range.setEnd(text, word.index + word[0].length);
+      for (const rect of range.getClientRects()) {
+        if (!rect.width || !rect.height || rect.top < 0 || rect.bottom > innerHeight ||
+            rect.left < 0 || rect.right > innerWidth) continue;
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        // A display:contents wrapper paints its words without a box of its own.
+        if (!hit?.contains(owner) || owner.closest('[inert], [aria-hidden="true"]')) return 'covered';
+        hasWordInView = true;
+      }
+    }
+  }
+  return hasWordInView ? 'visible' : 'not-in-view';
 }
 
 const inspectors = new Map([
@@ -233,8 +258,9 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
       current.node.scrollIntoView({ block: task === 'muni' ? 'center' : 'nearest' });
     }
     if (task === 'muni' && message.kind === 'muni-check') {
-      if (!onScreen(current.node)) {
-        port.postMessage({ kind: 'muni-check-result', revision, result: 'not-in-view' });
+      const result = instructionVisibility(current.node);
+      if (result !== 'visible') {
+        port.postMessage({ kind: 'muni-check-result', revision, result });
         return;
       }
       muniChecked = current;

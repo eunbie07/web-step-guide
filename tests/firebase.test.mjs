@@ -127,3 +127,38 @@ test('a rejected Chrome download is reported without retrying in the cloud', asy
   await assert.rejects(firebase.prepareModel('local'), /Simulated Chrome download failure/);
   assert.equal(requests.length, 0);
 });
+
+for (const state of ['downloadable', 'downloading']) {
+  test(`checking a ${state} model for a step explanation does not create a session`, async t => {
+    let creates = 0;
+    const { firebase, requests } = await setup(t, {
+      async availability() { return state; },
+      async create() {
+        creates++;
+        throw Error('An implicit explanation must not start or join a download.');
+      }
+    }, unexpectedRequest);
+
+    const readiness = await firebase.prepareModel('local', undefined, 'online-no-card', { allowDownload: false });
+    assert.equal(readiness, state);
+    assert.equal(creates, 0);
+    assert.equal(requests.length, 0);
+  });
+}
+
+test('a model evicted between the SDK availability check and session creation is not downloaded', async t => {
+  let checks = 0;
+  let creates = 0;
+  const { firebase, requests } = await setup(t, {
+    async availability() { return ++checks === 1 ? 'available' : 'downloadable'; },
+    async create() {
+      creates++;
+      throw Error('Native create must not run after eviction.');
+    }
+  }, unexpectedRequest);
+
+  await assert.rejects(firebase.explainWithFirebase('local', prompt), /not available/);
+  assert.ok(checks >= 2, 'Recheck after the SDK accepted the request');
+  assert.equal(creates, 0);
+  assert.equal(requests.length, 0);
+});
