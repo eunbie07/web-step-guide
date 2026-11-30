@@ -1,41 +1,110 @@
 {
-  "version": "0.2.1",
-  "installer_sha256": "d3f6dd86ab84e1f527d07b3e6b64868328614932917fa1674c53ecf056377c18",
+  "version": "0.2.2",
+  "installer_sha256": "fd9e8e086c8fc2d8844f82f4af0c06453015cca43a74229ee1147badb1cc0a22",
   "chrome": "Chrome/159.0.8154.33",
-  "verification": "Developer runs in isolated Chrome profiles, November 30, 2026",
-  "filmed_run": {
-    "page": "https://www.sfmta.com/fares/free-muni-seniors-ages-65",
-    "question": "I don't have a registered Senior Clipper card. What do I upload if I apply online?",
-    "preview_excerpt_count": 4,
-    "native_model": "unavailable",
-    "sdk_source": "IN_CLOUD",
-    "quote": "If you do not have a registered Senior Clipper card, upload a copy or photo of a proof of age document.",
-    "source_highlighted": true,
-    "before_consent_requests_to_reviewer_host_appcheck_model": 0,
-    "after_consent_post_statuses": {
-      "Enterprise App Check": [
-        200
-      ],
-      "model": [
-        200
-      ]
+  "test_scope": "Developer rehearsals on macOS in two isolated en-US Chrome profiles. Independent judge reproduction and observation with older riders have not been conducted.",
+  "page": "https://www.sfmta.com/fares/free-muni-seniors-ages-65",
+  "question": "I don't have a registered Senior Clipper card. What do I upload if I apply online?",
+  "selected_quote": "If you do not have a registered Senior Clipper card, upload a copy or photo of a proof of age document.",
+  "native": {
+    "status": "PASS",
+    "component": {
+      "name": "Optimization Guide On-Device Gemma4 Model",
+      "version": "2026.11.3.1140"
+    },
+    "raw_sdk_source": "on_device",
+    "selected_choice": 0,
+    "highlighted": true,
+    "consent_given": false,
+    "network": {
+      "from": "Isolated Chrome startup through close",
+      "officialSiteRequests": 30,
+      "reviewerBridge": 0,
+      "appCheck": 0,
+      "model": 0
     }
   },
-  "second_site": {
-    "page": "https://www.iana.org/help/example-domains",
-    "question": "Can our organization register or transfer one of these example domains for our own use?",
-    "answer": "They are not available for registration or transfer.",
-    "sdk_source": "IN_CLOUD",
-    "source_highlighted": true,
-    "after_consent_post_statuses": {
-      "Enterprise App Check": [
-        200
-      ],
-      "model": [
-        200
-      ]
-    }
+  "cloud": {
+    "status": "PASS",
+    "model_readiness": "downloadable",
+    "first_result": "Related passage",
+    "calling_mode": "PREFER_ON_DEVICE",
+    "returned_source": "IN_CLOUD",
+    "selected_choice": 0,
+    "approved_excerpts": 4,
+    "model_post_matched_preview": true,
+    "before_consent_product_requests": 0,
+    "fresh_consent_on_next_question": true,
+    "debug_exchanges": 0,
+    "highlighted": true,
+    "network": [
+      {
+        "kind": "reviewer host",
+        "method": "GET",
+        "phase": "after consent",
+        "statuses": [
+          200
+        ]
+      },
+      {
+        "kind": "reviewer host",
+        "method": "GET",
+        "phase": "after consent",
+        "statuses": [
+          200
+        ]
+      },
+      {
+        "kind": "reviewer host",
+        "method": "GET",
+        "phase": "after consent",
+        "statuses": [
+          200
+        ]
+      },
+      {
+        "kind": "Enterprise App Check",
+        "method": "OPTIONS",
+        "phase": "after consent",
+        "statuses": [
+          200
+        ]
+      },
+      {
+        "kind": "Enterprise App Check",
+        "method": "POST",
+        "phase": "after consent",
+        "statuses": [
+          200
+        ]
+      },
+      {
+        "kind": "model",
+        "method": "OPTIONS",
+        "phase": "after consent",
+        "statuses": [
+          200
+        ]
+      },
+      {
+        "kind": "model",
+        "method": "POST",
+        "phase": "after consent",
+        "statuses": [
+          200
+        ]
+      }
+    ],
+    "earlier_attempt": "In a separate profile the Enterprise App Check exchange returned HTTP 403 after consent. No model request was made in that attempt. The rejection cause was not established."
   },
-  "native_firebase_success_on_this_public_archive": "Unverified",
-  "independent_participant_observations": 0
+  "hosted_frame": {
+    "sourceRepository": "https://github.com/eunbie07/web-step-guide",
+    "commit": "4641d0d03057c25dabae697ee318b24d22855ab3",
+    "expectedJS": "978e36bd3d15207b6b33877f877ec1d5523012ca4819b28ed7aec8cbf993eb3a"
+  },
+  "package": {
+    "bytes": 296737,
+    "unit_tests_passed": 39,
+    "installed_files_verified": 19
+  }
 }

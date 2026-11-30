@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -11,6 +11,8 @@ const reviewer = join(root, 'reviewer');
 const guide = join(root, 'dist-review', 'extension');
 const site = join(root, 'dist-review', 'site');
 const output = join(root, 'dist');
+// Rebuild the generated directory so older unpacked installs cannot retain retired model assets.
+await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(join(reviewer, 'extension'), output, { recursive: true });
 for (const file of ['content.js', 'guide-icons.svg', 'highlight.css']) {

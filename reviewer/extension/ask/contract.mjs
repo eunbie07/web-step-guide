@@ -13,13 +13,6 @@ export function choosePassages(question, rows) {
   const ranked=rank(question,fragments).map(x=>x.row);
   return [...new Set([...ranked,...fragments])].slice(0,MAX_CHOICES);
 }
-export function includeLocalEvidence(choices,answer) {
-  if(!choices.length || !['reader','firebaseLocal'].includes(answer.mode))return choices;
-  const sentence=[...new Intl.Segmenter(undefined,{granularity:'sentence'}).segment(answer.row.text)]
-    .map(part=>part.segment.trim()).find(text=>text.includes(answer.quote) && text.length>=9 && text.length<=MAX_TEXT);
-  if(!sentence || choices.some(item=>item.text===sentence))return choices;
-  return [...choices.slice(0,MAX_CHOICES-1),{row:answer.row,text:sentence}];
-}
 export function validPayload(p) {
   return !!p && typeof p==='object' && Object.keys(p).sort().join(',')==='choices,question' &&
     typeof p.question==='string' && p.question.trim()===p.question && p.question.length>0 && p.question.length<=MAX_QUESTION &&

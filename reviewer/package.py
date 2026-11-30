@@ -18,7 +18,7 @@ with ZipFile(archive, "w") as bundle:
     for path in files:
         assert not path.is_symlink()
         relative = path.relative_to(extension).as_posix()
-        assert path.suffix.lower() in {".mjs", ".js", ".html", ".css", ".svg", ".md", ".txt", ".json", ".wasm", ".onnx"}
+        assert path.suffix.lower() in {".mjs", ".js", ".html", ".css", ".svg", ".md", ".txt", ".json"}
         assert path.name != "firebase.local.json"
         info = ZipInfo(name + "/" + relative, (2026, 11, 30, 0, 0, 0))
         info.external_attr = 0o100644 << 16

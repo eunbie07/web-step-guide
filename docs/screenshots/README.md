@@ -1,29 +1,25 @@
-# Chrome screenshots · 0.2.1
+# Web Step Guide in English Chrome
 
-The first four images are stills from the English demo of the public reviewer ZIP. The rider and question are fictional. Each link opens the image at full size.
+These 0.2.2 screenshots follow the same fictional Free Muni rider across two Chrome profiles. One already has Chrome’s native model. The other can use the cloud after the reader reviews one request.
 
-### Ask the rider’s question
+### Read the instruction on the device
 
-![The Chrome side panel contains the typed question about applying online without a registered Senior Clipper card.](01-question.jpg)
+![English Chrome shows the Firebase on-device answer and highlights SFMTA’s proof-of-age instruction alongside the panel.](07-on-device.png)
+
+### See a word match on a fresh profile
+
+![The local word search shows a related SFMTA passage before opening the sharing preview.](01-question.jpg)
 
 ### Review what one request can share
 
-![The consent panel shows the rider’s question, proposed SFMTA excerpts and the Allow once and ask button.](02-preview.jpg)
+![The consent panel shows the question, proposed SFMTA excerpts and the Allow once and ask button.](02-preview.jpg)
 
 ### Read the cloud answer
 
-![The panel identifies Firebase cloud and quotes the official instruction to upload a copy or photo of proof of age.](03-answer.jpg)
+![The panel identifies Firebase cloud and quotes the instruction to upload a copy or photo of proof of age.](03-answer.jpg)
 
 ### Check the original
 
-![The official instruction is highlighted beside the same quote in the side panel.](04-highlight.jpg)
-
-### Try a different site
-
-In a separate clean-profile run, we asked whether an organization could register or transfer an IANA example domain. The panel used Korean interface labels and preserved the English source. The first image shows the answer; the second shows the paragraph it came from.
-
-![IANA test in the Korean Chrome interface. The English result says the domains are unavailable for registration or transfer.](06-iana-panel.png)
-
-![IANA’s Example Domains page, with the original paragraph highlighted.](05-iana-source.png)
+![SFMTA’s proof-of-age instruction is highlighted beside the same quote in the side panel.](04-highlight.jpg)
 
 [Installation and testing instructions](../submission/judge-install-hosted.md) · [Verification results](../reviewer-verification.json)

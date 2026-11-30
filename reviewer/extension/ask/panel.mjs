@@ -1,9 +1,8 @@
 import {firebaseLocal} from './firebase-local.js';
-import {choosePassages,includeLocalEvidence,MAX_QUESTION} from './contract.mjs';
+import {choosePassages,MAX_QUESTION} from './contract.mjs';
 import {sharingEnabled} from './cloud-target.mjs';
 import {askFirebase} from './bridge.mjs';
-import { runReader } from './local-reader.mjs';
-import { rank, modelContext, checkedQuote, scopeToSection } from './search.mjs';
+import { relatedPassage } from './search.mjs';
 const $=id=>document.getElementById(id);
 const ko=chrome.i18n.getUILanguage().startsWith('ko');
 const words={
@@ -12,7 +11,7 @@ const words={
   label:['Your question','궁금한 점'], ask:['Find an answer','답 찾기'], show:['Show passage on page','페이지에서 원문 보기'],
   placeholder:['What does this page say about…?','이 페이지에서 무엇을 알고 싶으세요?'],
   read:['Reading this tab…','이 탭의 원문을 확인하고 있어요.'], thinking:['Looking for an answer on this device…','기기 내 AI가 관련 원문을 찾고 있어요.'],
-  unavailable:['On-device AI was unavailable. These words matched your question.','기기 내 AI를 사용할 수 없어 질문과 표현이 일치하는 구절을 찾았어요.'],
+  wordMatch:['This passage contains words from your question. Check the original wording.','질문에 나온 단어가 포함된 구절이에요. 원문에서 내용을 확인하세요.'],
   canceled:['The page or tab changed. Ask again on the current page.','탭이나 원문이 바뀌었어요. 현재 페이지에서 다시 질문해 주세요.'],
   timedout:['This took too long. Try a shorter question.','응답이 오래 걸렸어요. 질문을 짧게 바꿔 다시 물어보세요.'],
   nopage:['Open the extension from its toolbar button on a regular web page, then ask again.','일반 웹페이지에서 확장 아이콘을 누른 후 다시 질문해 주세요.'],
@@ -29,11 +28,8 @@ const words={
   failCloud:['Firebase could not answer. You can still use the on-device result.','Firebase 응답을 받지 못했어요. 기기에서 찾은 결과는 계속 확인할 수 있어요.'],
   noCloud:['Firebase found no supporting excerpt in this selection.','Firebase는 이 원문들에서 질문을 뒷받침할 구절을 찾지 못했어요.'],
   stopped:['Request canceled. You can ask again.','요청을 취소했어요. 다시 물어볼 수 있어요.'],
-  reader:['Answer from the text · English reading model','원문에서 찾은 답 · 영어 독해 AI'],
-  matched:['Related passage','질문과 관련된 구절'], ai:['Answer from the text · On-device AI','원문에서 찾은 답 · 기기 내 AI'],
+  matched:['Related passage','질문과 관련된 구절'],
   shown:['The original passage is highlighted on the page.','페이지에 원문을 강조했어요.'], source:['Source','출처'],
-  readerMiss:['The reading model could not confirm an answer. This passage has matching words.','독해 모델이 답을 확인하지 못했어요. 질문과 표현이 일치하는 구절이에요.'],
-  unverified:['The AI response could not be linked to the page. Here is a matching passage.','AI 응답의 근거를 확인할 수 없어 질문과 일치하는 원문을 보여드려요.']
 };
 const say=k=>words[k][ko?1:0];
 document.documentElement.lang=ko?'ko':'en';
@@ -57,29 +53,20 @@ chrome.tabs.onActivated.addListener(evt=>{if(evt.windowId===win.id){if(pending()
 chrome.tabs.onUpdated.addListener((id,change)=>{if(change.url || change.status==='loading'){if(id===current?.tabId)clear(say('canceled'));refreshGuide();}});
 chrome.tabs.onRemoved.addListener(id=>{if(id===current?.tabId) clear(say('canceled'));});
 window.addEventListener('pagehide',()=>clear());
-async function grounded(question,allRows,signal){
-  const rows=scopeToSection(question,allRows);
-  const ranked=rank(question,rows);
-  const related=ranked[0]?.row;
-  const fallback=reason=>related?{row:related,quote:related.text,mode:'matched',note:reason}:null;
-  async function portableAnswer(){
-    if(!/^[\x20-\x7E\s’‘“”–—]+$/u.test(question) || !/[a-z]{2}/i.test(question))return fallback('unavailable');
-    const shortlist=modelContext(rows,ranked).filter(row=>/[a-z]{3}/i.test(row.text)).slice(0,9);
-    if(!shortlist.length)return fallback('unavailable');
-    try{
-      const predicted=await runReader(question,shortlist,signal);
-      if(predicted.id===-1)return fallback('readerMiss');
-      const answer=checkedQuote(predicted,shortlist);
-      return answer?{...answer,mode:'reader'}:fallback('unverified');
-    }catch(e){if(signal.aborted)throw e;return fallback('unavailable');}
+async function grounded(question, rows, choices, signal) {
+  if (choices.length) {
+    try {
+      const result = await firebaseLocal({question, choices: choices.map(item => item.text)}, signal);
+      if (result && result.choice >= 0) {
+        const selected = choices[result.choice];
+        return {row: selected.row, quote: selected.text, mode: 'firebaseLocal'};
+      }
+    } catch (error) {
+      if (signal.aborted) throw error;
+    }
   }
-  const choices=choosePassages(question,rows);
-  if(!choices.length || question.length>MAX_QUESTION) return portableAnswer();
-  try{
-    const res=await firebaseLocal({question,choices:choices.map(item=>item.text)},signal);
-    if(res && res.choice>=0){const item=choices[res.choice];return {row:item.row,quote:item.text,mode:'firebaseLocal'};}
-  }catch(e){if(signal.aborted)throw e;}
-  return portableAnswer();
+  const row = relatedPassage(question, rows);
+  return row ? {row, quote: row.text, mode: 'matched', note: 'wordMatch'} : null;
 }
 $('question').addEventListener('input',()=>{if(current) clear();});
 $('form').addEventListener('submit',async e=>{
@@ -107,10 +94,9 @@ $('form').addEventListener('submit',async e=>{
         $('message').textContent=say('thinking');task.host=msg.host;
         task.choices=question.length<=MAX_QUESTION?choosePassages(question,msg.rows):[];
         try{
-          const ans=await grounded(question,msg.rows,task.controller.signal);
+          const ans=await grounded(question,msg.rows,task.choices,task.controller.signal);
           if(!valid())return;
           if(!ans){clearTimeout(timer);$('ask').disabled=false;$('message').textContent=say('noanswer');offerCloud(task);return;}
-          task.choices=includeLocalEvidence(task.choices,ans);
           task.answer=ans;
           port.postMessage({type:'watch',id:ans.row.id});
         }catch{if(valid())clear(say('noanswer'));}

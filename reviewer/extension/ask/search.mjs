@@ -18,23 +18,6 @@ export function rank(question, rows) {
     return {row:r,score,count:matches.length};
   }).filter(x=>x.count).sort((a,b)=>b.score-a.score || a.row.id-b.row.id);
 }
-export function modelContext(rows, ranked) {
-  const selected=new Map();
-  for (const {row} of ranked.slice(0,8)) selected.set(row.id,row);
-  // Include unranked material for questions that paraphrase the page.
-  for (let i=0;i<Math.min(rows.length,16);i++) {
-    const row=rows[Math.floor(i*rows.length/Math.min(rows.length,16))];
-    selected.set(row.id,row);
-  }
-  let length=0;
-  return [...selected.values()].filter(row=>{if(length+row.text.length>9500)return false;length+=row.text.length;return true;});
-}
-export function checkedQuote(value, rows) {
-  const row=rows.find(r=>r.id===value?.id);
-  const quote=typeof value?.quote==='string' ? value.quote.trim() : '';
-  return row && quote.length>=5 && row.text.includes(quote) ? {row,quote} : null;
-}
-
 // If the question names a section, compare passages under that heading first.
 // This keeps an explicitly requested policy distinct from a nearby exception.
 export function scopeToSection(question, rows) {
@@ -48,4 +31,8 @@ export function scopeToSection(question, rows) {
   const [best,next]=scores;
   if (!best || (next && next.hits===best.hits && next.coverage===best.coverage)) return rows;
   return rows.filter(row=>row.section===best.section && row.text!==best.section);
+}
+
+export function relatedPassage(question, rows) {
+  return rank(question, scopeToSection(question, rows))[0]?.row ?? null;
 }

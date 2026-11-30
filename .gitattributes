@@ -1,7 +1,3 @@
 * text=auto eol=lf
 *.png binary
 *.jpg binary
-*.onnx binary
-*.wasm binary
-# Preserve the bytes and formatting of the vendored release files.
-reviewer/extension/ask/vendor/** -text whitespace=-trailing-space
