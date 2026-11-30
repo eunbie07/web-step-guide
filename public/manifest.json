@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Web Step Guide",
+  "version": "0.1.0",
+  "description": "Get one step at a time on supported public-service websites.",
+  "minimum_chrome_version": "141",
+  "permissions": [
+    "sidePanel"
+  ],
+  "action": {
+    "default_title": "Open Web Step Guide"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/practice.html",
+        "https://sfpl.org/locations",
+        "https://sfpl.org/locations/",
+        "https://www.sfmta.com/fares/free-muni-seniors-ages-65",
+        "https://www.sfmta.com/fares/free-muni-seniors-ages-65/"
+      ],
+      "run_at": "document_end",
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "highlight.css"
+      ]
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+U",
+        "mac": "Alt+Shift+U"
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "senior-web-guide",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:review": "node review/build.mjs",
+    "package:judge": "node scripts/package-judge.mjs",
+    "package:judge:local": "node scripts/package-judge.mjs --local-review",
+    "package:judge:hosted": "node scripts/package-judge.mjs --hosted-review",
+    "demo": "node fixture/server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:chrome": "node tests/chrome.mjs",
+    "test:chrome:firebase": "node tests/firebase-chrome.mjs",
+    "test:chrome:muni": "node tests/muni-chrome.mjs",
+    "test:chrome:muni-question": "node tests/muni-question-chrome.mjs",
+    "test:chrome:sfpl": "node tests/sfpl-chrome.mjs"
+  },
+  "dependencies": {
+    "@a2ui/lit": "0.16.0",
+    "@a2ui/web_core": "0.16.1",
+    "@firebase/ai": "3.1.0",
+    "@firebase/app": "0.16.7",
+    "@firebase/app-check": "0.13.2",
+    "lit": "3.3.3",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.65.1"
+  },
+  "engines": {
+    "node": ">=24.12.0"
+  }
+}

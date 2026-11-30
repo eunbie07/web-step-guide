@@ -1,0 +1,7 @@
+[data-guide-practice] button[data-guide-target][data-web-step-highlight],
+#taxonomy-term-31 a[href="/quickview/location/31"][data-web-step-highlight],
+main#main .field--name-body :is(li, p, a)[data-web-step-highlight] {
+  outline: 5px solid #154b78 !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 4px #fff, 0 0 0 12px #ffd764 !important;
+}

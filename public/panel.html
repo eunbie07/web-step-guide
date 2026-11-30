@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Step Guide</title>
+  <link rel="stylesheet" href="panel.css">
+  <script defer src="panel.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <h1>Web Step Guide</h1>
+    </header>
+    <section class="guide" aria-labelledby="task-title">
+      <p class="place" id="place">Website guide</p>
+      <h2 id="task-title">Find your next step</h2>
+      <p id="status" role="status">Open a supported website, then select Get help.</p>
+      <form id="muni-choices" hidden>
+        <fieldset>
+          <legend>How would you like to apply?</legend>
+          <label><input type="radio" name="apply-route" value="online"> Online</label>
+          <label><input type="radio" name="apply-route" value="paper"> By mail or drop-off</label>
+        </fieldset>
+        <fieldset id="muni-card" hidden>
+          <legend>Do you have a registered Senior Clipper card?</legend>
+          <label><input type="radio" name="card-status" value="registered"> Yes</label>
+          <label><input type="radio" name="card-status" value="unregistered"> No</label>
+          <label><input type="radio" name="card-status" value="unknown" aria-describedby="muni-card-tip"> I’m not sure</label>
+        </fieldset>
+        <p id="muni-card-tip" role="status" hidden>Clipper automatically registers Senior cards. A regular Clipper card counts as “No,” even if it is registered. If you’re unsure which card you have, you can call Clipper at 877-878-8883.</p>
+        <button id="muni-continue" class="primary" type="submit" disabled>Show my next step</button>
+      </form>
+      <details id="muni-question-tools" hidden>
+        <summary>Help me choose</summary>
+        <form id="muni-question-form" autocomplete="off">
+          <label for="muni-question">Describe your situation</label>
+          <p id="muni-question-hint">For example, “I only have a regular Clipper card.” Your text stays on this device. Leave out names, addresses, and card numbers.</p>
+          <textarea id="muni-question" maxlength="180" rows="3" required spellcheck="false" autocorrect="off" autocapitalize="off" aria-describedby="muni-question-hint"></textarea>
+          <button id="muni-suggest" type="submit">Suggest a choice</button>
+        </form>
+        <p id="muni-question-status" role="status" hidden></p>
+        <button id="muni-use-suggestion" type="button" hidden>Use this choice</button>
+        <button id="muni-review-card" type="button" hidden>Review online card choices</button>
+      </details>
+      <a2ui-surface id="library-surface" hidden></a2ui-surface>
+      <p id="muni-feedback" role="status" hidden></p>
+      <div class="guide-actions">
+        <button id="help" class="primary" type="button">Get help</button>
+        <button id="highlight" class="primary" type="button" hidden>Show me where</button>
+        <a id="muni-link" href="https://www.sfmta.com/fares/free-muni-seniors-ages-65" target="_blank" rel="noopener noreferrer">Open Free Muni for Seniors (new tab)</a>
+        <a id="library-link" href="https://sfpl.org/locations" target="_blank" rel="noopener noreferrer">Open the library website (new tab)</a>
+      </div>
+      <div class="guide-actions muni-actions">
+        <button id="muni-explain" type="button" hidden>Explain this step</button>
+        <button id="muni-change" type="button" hidden>Change choices</button>
+      </div>
+      <p id="muni-ai-progress" role="status" hidden></p>
+      <p id="explanation" role="status" hidden></p>
+    </section>
+    <div class="panel-actions">
+      <button id="stop" type="button" disabled hidden>End help</button>
+      <button id="close" type="button">Close panel</button>
+    </div>
+    <details id="ai-tools" hidden>
+      <summary>AI connection test</summary>
+      <p id="ai-config"></p>
+      <div id="ai-options" hidden>
+        <div id="cloud-options" hidden>
+          <label><input id="consent" type="checkbox"> Allow sending the reviewed step to Firebase.</label>
+          <label for="mode">Where to run</label>
+          <select id="mode">
+            <option value="local">On this device only</option>
+            <option value="cloud">Cloud only</option>
+            <option value="hybrid">On this device when available</option>
+          </select>
+        </div>
+        <button id="prepare" type="button" disabled>Prepare on-device AI</button>
+        <button id="explain" type="button" disabled>Get an AI explanation</button>
+        <p id="ai-status" role="status"></p>
+      </div>
+    </details>
+  </main>
+</body>
+</html>
